@@ -1309,7 +1309,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'ভার্সন ১.৯.০',
+                'ভার্সন ২.০.০',
                 style: GoogleFonts.hindSiliguri(
                   fontSize: 11.5,
                   color: Theme.of(context)
