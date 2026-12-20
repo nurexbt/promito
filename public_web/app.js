@@ -53,7 +53,7 @@ function showToast(msg) {
   window.__pubToast = setTimeout(() => t.classList.add('hidden'), 2600);
 }
 
-// ==================== THEME (DAY / NIGHT) ====================
+// ==================== THEME & MOBILE NAV ====================
 function applyTheme(isDark) {
   document.body.classList.toggle('dark', isDark);
   $('themeIcon').textContent = isDark ? '🌙' : '☀️';
@@ -61,46 +61,21 @@ function applyTheme(isDark) {
   localStorage.setItem('promito_dark', isDark ? '1' : '0');
 }
 
-function toggleTheme() {
-  applyTheme(!document.body.classList.contains('dark'));
-}
-
 applyTheme(localStorage.getItem('promito_dark') === '1');
-$('themeToggleBtn').addEventListener('click', toggleTheme);
-$('settingsThemeBtn').addEventListener('click', toggleTheme);
-
-// ==================== NAVIGATION ====================
-function switchView(viewName) {
-  const views = {
-    home: 'tabHome',
-    dict: 'tabDict',
-    recitations: 'tabRecitations',
-    bookmarks: 'tabBookmarks',
-    settings: 'tabSettings',
-  };
-  Object.entries(views).forEach(([k, id]) => {
-    $(id).classList.toggle('active', k === viewName);
-  });
-
-  document.querySelectorAll('.flag-bottom-nav button').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.view === viewName);
-  });
-
-  if (viewName === 'bookmarks') renderBookmarks();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-document.querySelectorAll('.flag-bottom-nav button').forEach((btn) => {
-  btn.addEventListener('click', () => switchView(btn.dataset.view));
+$('themeToggleBtn').addEventListener('click', () => {
+  applyTheme(!document.body.classList.contains('dark'));
 });
 
-$('goDictBtn').addEventListener('click', () => switchView('dict'));
-$('goRecBtn').addEventListener('click', () => switchView('recitations'));
+$('mobileMenuBtn').addEventListener('click', () => {
+  $('navLinks').classList.toggle('open');
+});
 
-$('guideToggleBtn').addEventListener('click', () => {
-  const body = $('guideBody');
-  const hidden = body.classList.toggle('hidden');
-  $('guideArrow').textContent = hidden ? '▸' : '▾';
+document.querySelectorAll('.nav-link').forEach((link) => {
+  link.addEventListener('click', () => {
+    $('navLinks').classList.remove('open');
+    document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
+    link.classList.add('active');
+  });
 });
 
 // ==================== AUDIO PLAYBACK ====================
@@ -169,17 +144,18 @@ async function initData() {
     );
     allRecitations = Array.isArray(recs) ? recs : [];
 
-    renderHome();
+    renderHero();
     renderAlphabetBar();
     renderCategoryBar();
     renderWordsList();
     renderRecitations();
+    renderBookmarks();
   } catch {
     showToast('ডেটা লোড করতে সমস্যা হয়েছে');
   }
 }
 
-function renderHome() {
+function renderHero() {
   $('statWords').textContent = `${toBanglaDigits(allWords.length)}+`;
   $('statPron').textContent = `${toBanglaDigits(allWords.length)}+`;
   $('statRecs').textContent = `${toBanglaDigits(allRecitations.length)}টি`;
@@ -193,12 +169,16 @@ function renderHome() {
 
   $('spotlightWrap').innerHTML = `
     <div class="spotlight-card" onclick="openWordDetail(${spotlight.id})">
-      <div>
-        <div class="spotlight-pill">★ আজকের নির্বাচিত শব্দ</div>
-        <div class="spotlight-word">${escapeHtml(spotlight.correct_spelling)}</div>
-        <div class="spotlight-pron">প্রমিত উচ্চারণ: ${escapeHtml(spotlight.pronunciation_bn)}</div>
+      <div class="spotlight-top">
+        <span class="spotlight-pill">★ আজকের নির্বাচিত শব্দ</span>
+        <span style="font-size:0.85rem;opacity:0.85">${escapeHtml(spotlight.category_name || 'প্রমিত বাংলা')}</span>
       </div>
-      <button type="button" class="play-circle-btn" onclick="event.stopPropagation(); playWord(${spotlight.id})" title="শুনুন">🔊</button>
+      <div class="spotlight-word">${escapeHtml(spotlight.correct_spelling)}</div>
+      <div class="spotlight-pron">প্রমিত উচ্চারণ: ${escapeHtml(spotlight.pronunciation_bn)}</div>
+      ${spotlight.meaning ? `<div class="spotlight-meaning">${escapeHtml(spotlight.meaning)}</div>` : ''}
+      <button type="button" class="spotlight-btn" onclick="event.stopPropagation(); playWord(${spotlight.id})">
+        🔊 উচ্চারণ শুনুন
+      </button>
     </div>
   `;
 }
@@ -280,9 +260,10 @@ function buildWordCardHtml(w) {
 
 function renderWordsList() {
   const list = getFilteredWords();
+  $('wordResultCount').textContent = `মোট ${toBanglaDigits(list.length)}টি শব্দ`;
   const el = $('wordsList');
   if (!list.length) {
-    el.innerHTML = '<div class="word-card" style="text-align:center;color:var(--muted)">কোনো শব্দ পাওয়া যায়নি।</div>';
+    el.innerHTML = '<div class="word-card" style="grid-column:1/-1;text-align:center;color:var(--muted)">কোনো শব্দ পাওয়া যায়নি।</div>';
     return;
   }
   el.innerHTML = list.map(buildWordCardHtml).join('');
@@ -291,7 +272,7 @@ function renderWordsList() {
 function renderRecitations() {
   const el = $('recitationsList');
   if (!allRecitations.length) {
-    el.innerHTML = '<div class="word-card" style="text-align:center;color:var(--muted)">এখনো কোনো কবিতা যুক্ত করা হয়নি।</div>';
+    el.innerHTML = '<div class="word-card" style="grid-column:1/-1;text-align:center;color:var(--muted)">এখনো কোনো কবিতা যুক্ত করা হয়নি।</div>';
     return;
   }
   el.innerHTML = allRecitations
@@ -300,8 +281,8 @@ function renderRecitations() {
       <div class="word-card" onclick="openRecitationDetail(${r.id})">
         <div class="word-card-top">
           <div>
-            <div class="word-main">${escapeHtml(r.title)}</div>
-            ${r.poet ? `<div style="font-size:0.84rem;color:#b45309;font-weight:600">কবি: ${escapeHtml(r.poet)}</div>` : ''}
+            <div class="word-main" style="font-size:1.25rem">${escapeHtml(r.title)}</div>
+            ${r.poet ? `<div style="font-size:0.86rem;color:#b45309;font-weight:600">কবি: ${escapeHtml(r.poet)}</div>` : ''}
           </div>
           <button type="button" class="icon-btn-soft" style="color:#b45309" onclick="event.stopPropagation(); playRecitation(${r.id})" title="শুনুন">▶</button>
         </div>
@@ -314,9 +295,10 @@ function renderRecitations() {
 
 function renderBookmarks() {
   const saved = allWords.filter((w) => bookmarkedIds.has(w.id));
+  $('bmCountBadge').textContent = toBanglaDigits(saved.length);
   const el = $('bookmarksList');
   if (!saved.length) {
-    el.innerHTML = '<div class="word-card" style="text-align:center;color:var(--muted)">এখনো কোনো শব্দ সংরক্ষণ করা হয়নি।</div>';
+    el.innerHTML = '<div class="word-card" style="grid-column:1/-1;text-align:center;color:var(--muted)">এখনো কোনো শব্দ সংরক্ষণ করা হয়নি। যেকোনো শব্দের 📑 আইকনে ক্লিক করে সংরক্ষণ করুন।</div>';
     return;
   }
   el.innerHTML = saved.map(buildWordCardHtml).join('');
@@ -395,8 +377,8 @@ window.openWordDetail = (id) => {
       <h2>${escapeHtml(w.correct_spelling)}</h2>
       ${w.incorrect_spelling ? `<div style="color:#fecdd3;text-decoration:line-through">প্রচলিত ভুল: ${escapeHtml(w.incorrect_spelling)}</div>` : ''}
       <div class="detail-play-row">
-        <button type="button" class="btn-solid-green" style="background:#fff;color:var(--bd-green)" onclick="playWord(${w.id}, false)">🔊 উচ্চারণ শুনুন</button>
-        <button type="button" class="btn-outline-red" style="color:#fff;border-color:rgba(255,255,255,0.55)" onclick="playWord(${w.id}, true)">🐢 ধীরে</button>
+        <button type="button" class="btn-white" onclick="playWord(${w.id}, false)">🔊 উচ্চারণ শুনুন</button>
+        <button type="button" class="btn-ghost-white" onclick="playWord(${w.id}, true)">🐢 ধীরে শুনুন</button>
       </div>
     </div>
     <div class="detail-box">
@@ -420,12 +402,12 @@ window.openRecitationDetail = (id) => {
       ${r.poet ? `<div style="color:#fef3c7">কবি: ${escapeHtml(r.poet)}</div>` : ''}
       ${r.reciter ? `<div style="font-size:0.84rem;opacity:0.85">আবৃত্তি: ${escapeHtml(r.reciter)}</div>` : ''}
       <div class="detail-play-row">
-        <button type="button" class="btn-solid-green" style="background:#fff;color:#92400e" onclick="playRecitation(${r.id}, false)">▶ আবৃত্তি শুনুন</button>
-        <button type="button" class="btn-outline-red" style="color:#fff;border-color:rgba(255,255,255,0.55)" onclick="playRecitation(${r.id}, true)">🐢 ধীরে</button>
-        <button type="button" class="btn-outline-red" style="color:#fff;border-color:rgba(255,255,255,0.55)" onclick="stopAllAudio()">⏹ থামান</button>
+        <button type="button" class="btn-white" style="color:#92400e" onclick="playRecitation(${r.id}, false)">▶ আবৃত্তি শুনুন</button>
+        <button type="button" class="btn-ghost-white" onclick="playRecitation(${r.id}, true)">🐢 ধীরে</button>
+        <button type="button" class="btn-ghost-white" onclick="stopAllAudio()">⏹ থামান</button>
       </div>
     </div>
-    <div class="detail-box" style="white-space:pre-line;font-family:'Noto Serif Bengali',serif;font-size:1.1rem;line-height:1.85">
+    <div class="detail-box" style="white-space:pre-line;font-family:'Noto Serif Bengali',serif;font-size:1.12rem;line-height:1.9">
       ${escapeHtml(r.poem_text)}
     </div>
     ${r.pronunciation_notes ? `<div class="detail-box" style="white-space:pre-line"><h5>কঠিন শব্দের প্রমিত উচ্চারণ</h5><div>${escapeHtml(r.pronunciation_notes)}</div></div>` : ''}

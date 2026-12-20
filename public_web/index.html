@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>প্রমিত — বাংলা শুদ্ধ বানান ও প্রমিত উচ্চারণ</title>
+  <title>প্রমিত — বাংলা শুদ্ধ বানান ও প্রমিত উচ্চারণ পোর্টাল</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -12,183 +12,203 @@
 <body>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Global Persistent Header -->
-  <header class="global-header">
-    <div class="header-inner">
-      <div class="brand-left">
-        <div class="brand-title-row">
-          <span class="flag-dot"></span>
-          <h1>প্রমিত</h1>
+  <!-- Top Website Navbar -->
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-emblem"><span>প্র</span></span>
+        <div>
+          <div class="brand-name">প্রমিত</div>
+          <div class="brand-tagline">voiceover.bd-এর একটি অ্যাপ্লিকেশন</div>
         </div>
-        <p class="brand-sub">বাংলা শুদ্ধ বানান ও প্রমিত উচ্চারণ</p>
-        <p class="brand-credit">voiceover.bd-এর একটি অ্যাপ্লিকেশন</p>
-      </div>
+      </a>
 
-      <button type="button" id="themeToggleBtn" class="day-night-pill" aria-label="থিম পরিবর্তন">
-        <span id="themeIcon">☀️</span>
-        <span id="themeLabel">দিন</span>
-      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#top" class="nav-link active">হোম</a>
+        <a href="#dictionary" class="nav-link">শব্দকোষ</a>
+        <a href="#recitations" class="nav-link">আবৃত্তি</a>
+        <a href="#bookmarks" class="nav-link">সংরক্ষিত <span id="bmCountBadge" class="bm-badge">০</span></a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggleBtn" class="theme-pill" aria-label="থিম পরিবর্তন">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">দিন</span>
+        </button>
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="মেনু">☰</button>
+      </div>
     </div>
   </header>
 
-  <!-- Main App Container -->
-  <main class="app-container">
-    <!-- TAB: HOME (হোম) -->
-    <section id="tabHome" class="tab-view active">
-      <div class="stats-row" id="homeStatsRow">
-        <div class="mini-stat green">
-          <div class="mini-val" id="statWords">০+</div>
-          <div class="mini-lbl">মোট শব্দ</div>
+  <!-- Hero Section -->
+  <section id="top" class="hero-section">
+    <div class="hero-bg-glow"></div>
+    <div class="container hero-grid">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="flag-mini"><span></span></span>
+          <span>বাংলা শুদ্ধ বানান ও প্রমিত উচ্চারণ কোষ</span>
         </div>
-        <div class="mini-stat red">
-          <div class="mini-val" id="statPron">০+</div>
-          <div class="mini-lbl">প্রমিত উচ্চারণ</div>
+        <h1 class="hero-title">
+          শুদ্ধ বানান ও <span class="highlight-green">প্রমিত উচ্চারণের</span> বিশ্বস্ত বাংলা পোর্টাল
+        </h1>
+        <p class="hero-desc">
+          বাংলা একাডেমির প্রমিত বানান রীতি অনুযায়ী শুদ্ধ শব্দ, প্রচলিত ভুল সংশোধন, ধ্বনিমূলক উচ্চারণ, কণ্ঠস্বর ও নির্বাচিত কবিতার আবৃত্তি—সব একসাথে, সবার জন্য উন্মুক্ত।
+        </p>
+
+        <!-- Hero Search -->
+        <div class="hero-search-wrap">
+          <div class="hero-search-box">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="dictSearchInput" placeholder="যেকোনো বাংলা শব্দ, বানান বা উচ্চারণ লিখুন..." autocomplete="off" />
+            <button type="button" id="dictClearBtn" class="clear-btn hidden">✕</button>
+            <a href="#dictionary" class="btn-hero-search">খুঁজুন</a>
+          </div>
+          <div id="dictSuggestions" class="suggestions-box hidden"></div>
         </div>
-        <div class="mini-stat amber">
-          <div class="mini-val" id="statRecs">০টি</div>
-          <div class="mini-lbl">আবৃত্তি ও কবিতা</div>
-        </div>
-        <div class="mini-stat blue">
-          <div class="mini-val" id="statCats">০টি</div>
-          <div class="mini-lbl">ক্যাটাগরি</div>
-        </div>
-      </div>
 
-      <!-- Guide Card -->
-      <div class="guide-card">
-        <button type="button" class="guide-header" id="guideToggleBtn">
-          <span class="guide-badge">i</span>
-          <span class="guide-title">কেন ‘প্রমিত’ ও কোথায় কী খুঁজবেন?</span>
-          <span id="guideArrow">▾</span>
-        </button>
-        <div id="guideBody" class="guide-body">
-          <p>• <strong>কেন ব্যবহার করবেন:</strong> বাংলা বানানের প্রচলিত ভুল এড়িয়ে শুদ্ধ বানান ও প্রমিত উচ্চারণ সহজে শেখা ও শোনার জন্য।</p>
-          <p>• <strong>কাদের কাজে লাগবে:</strong> শিক্ষার্থী, শিক্ষক, সংবাদপাঠক, আবৃত্তিকার ও শুদ্ধ বাংলাপ্রেমী সবার দৈনন্দিন চর্চায়।</p>
-          <p>• <strong>কোথায় কী খুঁজবেন:</strong> ‘শব্দকোষ’ মেনুতে সার্চ বা অ–য় বর্ণ বারে শব্দ খুঁজুন, ‘আবৃত্তি’ মেনুতে কবিতা শুনুন এবং ‘সংরক্ষিত’ মেনুতে প্রিয় শব্দ সেভ রাখুন।</p>
-        </div>
-      </div>
-
-      <!-- Spotlight Word -->
-      <div id="spotlightWrap"></div>
-
-      <!-- Quick Actions -->
-      <div class="quick-actions">
-        <button type="button" class="btn-solid-green" id="goDictBtn">🔍 শব্দকোষ খুঁজুন</button>
-        <button type="button" class="btn-outline-red" id="goRecBtn">📖 কবিতা ও আবৃত্তি</button>
-      </div>
-
-      <!-- Voiceover BD Initiative -->
-      <div class="initiative-card">
-        <div class="mic-circle">🎙</div>
-        <div>
-          <h4>ভয়েসওভার বিডি-এর একটি উদ্যোগ</h4>
-          <p>শুদ্ধ বাংলা বানান ও প্রমিত উচ্চারণ সবার কাছে সহজলভ্য করতে voiceover.bd-এর পক্ষ থেকে এই ওয়েব ও মোবাইল অ্যাপ্লিকেশনটি তৈরি করা হয়েছে।</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: DICTIONARY (শব্দকোষ) -->
-    <section id="tabDict" class="tab-view">
-      <div class="search-wrap">
-        <div class="search-input-box">
-          <span class="search-ico">🔍</span>
-          <input type="text" id="dictSearchInput" placeholder="শব্দ, শুদ্ধ বানান বা উচ্চারণ খুঁজুন..." autocomplete="off" />
-          <button type="button" id="dictClearBtn" class="clear-btn hidden">✕</button>
-        </div>
-        <div id="dictSuggestions" class="suggestions-box hidden"></div>
-      </div>
-
-      <!-- Bangla Alphabet Bar -->
-      <div id="alphabetBar" class="alphabet-bar"></div>
-
-      <!-- Category Chips -->
-      <div id="categoryBar" class="category-bar"></div>
-
-      <!-- Word List -->
-      <div id="wordsList" class="cards-list"></div>
-    </section>
-
-    <!-- TAB: RECITATIONS (আবৃত্তি) -->
-    <section id="tabRecitations" class="tab-view">
-      <div class="section-head">
-        <h2 class="amber-title">কবিতা ও আবৃত্তি</h2>
-        <p>প্রমিত উচ্চারণে বাংলা কবিতা পড়ুন ও শুনুন</p>
-      </div>
-      <div id="recitationsList" class="cards-list"></div>
-    </section>
-
-    <!-- TAB: BOOKMARKS (সংরক্ষিত) -->
-    <section id="tabBookmarks" class="tab-view">
-      <div class="section-head">
-        <h2>সংরক্ষিত শব্দসমূহ</h2>
-        <p>আপনার প্রিয় ও বাছাইকৃত শব্দগুলো এখানে সংরক্ষিত থাকবে</p>
-      </div>
-      <div id="bookmarksList" class="cards-list"></div>
-    </section>
-
-    <!-- TAB: SETTINGS (সেটিংস) -->
-    <section id="tabSettings" class="tab-view">
-      <div class="section-head">
-        <h2>সেটিংস ও থিম</h2>
-      </div>
-
-      <div class="setting-card">
-        <div>
-          <strong>ডার্ক মোড</strong>
-          <div class="muted-sm">দিন ও রাতের আরামদায়ক থিম পরিবর্তন করুন</div>
-        </div>
-        <button type="button" id="settingsThemeBtn" class="btn-solid-green btn-sm">পরিবর্তন</button>
-      </div>
-
-      <div class="setting-card">
-        <div style="display:flex;align-items:center;gap:12px">
-          <div class="mini-bd-flag"><span></span></div>
-          <div>
-            <strong>বাংলাদেশ পতাকা থিম (ডিফল্ট)</strong>
-            <div class="muted-sm">গাঢ় সবুজ (#006A4E) এবং লাল বৃত্ত (#F42A41) রঙে সাজানো</div>
+        <!-- Live Stats Row -->
+        <div class="hero-stats">
+          <div class="h-stat">
+            <strong id="statWords">০+</strong>
+            <span>শুদ্ধ শব্দ</span>
+          </div>
+          <div class="h-stat">
+            <strong id="statPron">০+</strong>
+            <span>প্রমিত উচ্চারণ</span>
+          </div>
+          <div class="h-stat">
+            <strong id="statRecs">০টি</strong>
+            <span>কবিতা ও আবৃত্তি</span>
+          </div>
+          <div class="h-stat">
+            <strong id="statCats">০টি</strong>
+            <span>বিষয়ভিত্তিক শ্রেণি</span>
           </div>
         </div>
-        <span style="color:var(--bd-green);font-weight:700">✓ সক্রিয়</span>
       </div>
 
-      <div class="setting-card">
-        <div>
-          <strong>অ্যাপ্লিকেশন পরিচিতি</strong>
-          <div class="muted-sm">প্রমিত • voiceover.bd-এর একটি অ্যাপ্লিকেশন</div>
+      <!-- Hero Right: Spotlight Word Card -->
+      <div class="hero-right" id="spotlightWrap"></div>
+    </div>
+  </section>
+
+  <!-- Bento Guide Section: Why & How -->
+  <section class="features-section">
+    <div class="container">
+      <div class="bento-grid">
+        <div class="bento-card">
+          <div class="bento-icon green">✓</div>
+          <h3>কেন ‘প্রমিত’ ব্যবহার করবেন?</h3>
+          <p>দৈনন্দিন লেখা ও কথায় প্রচলিত বানান-ভুল এড়িয়ে বাংলা একাডেমির শুদ্ধ বানান ও প্রমিত উচ্চারণ সহজে আয়ত্ত করার জন্য।</p>
         </div>
-        <a href="/admin/" class="btn-outline-red btn-sm" style="text-decoration:none">অ্যাডমিন পোর্টাল</a>
+        <div class="bento-card">
+          <div class="bento-icon red">🔊</div>
+          <h3>কাদের কাজে লাগবে?</h3>
+          <p>শিক্ষার্থী, শিক্ষক, সংবাদপাঠক, বাচিকশিল্পী, কনটেন্ট নির্মাতা এবং শুদ্ধ বাংলাপ্রেমী প্রতিটি মানুষের নিত্যদিনের সহায়ক।</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-icon amber">🧭</div>
+          <h3>কোথায় কী খুঁজবেন?</h3>
+          <p>নিচের <strong>শব্দকোষে</strong> অ–য় বর্ণ বা ক্যাটাগরি ধরে শব্দ খুঁজুন, <strong>আবৃত্তি</strong> বিভাগে কবিতা শুনুন এবং প্রিয় শব্দ সংরক্ষণ করুন।</p>
+        </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <!-- Bangladesh Flag Bottom Navigation Bar -->
-  <nav class="flag-bottom-nav" aria-label="প্রধান মেনু">
-    <button type="button" class="nav-side" data-view="dict">
-      <span class="nav-ico">📖</span>
-      <span>শব্দকোষ</span>
-    </button>
-    <button type="button" class="nav-side" data-view="recitations">
-      <span class="nav-ico">🎙️</span>
-      <span>আবৃত্তি</span>
-    </button>
-    <button type="button" class="nav-center-home active" data-view="home">
-      <span class="home-ico">🏠</span>
-      <span class="home-lbl">হোম</span>
-    </button>
-    <button type="button" class="nav-side" data-view="bookmarks">
-      <span class="nav-ico">🔖</span>
-      <span>সংরক্ষিত</span>
-    </button>
-    <button type="button" class="nav-side" data-view="settings">
-      <span class="nav-ico">⚙️</span>
-      <span>সেটিংস</span>
-    </button>
-  </nav>
+  <!-- Dictionary Explorer Section -->
+  <section id="dictionary" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">বর্ণানুক্রমিক শব্দভান্ডার</span>
+          <h2>শুদ্ধ বানান ও প্রমিত উচ্চারণ কোষ</h2>
+        </div>
+        <div id="wordResultCount" class="result-pill">লোড হচ্ছে...</div>
+      </div>
+
+      <!-- Alphabet Strip -->
+      <div class="filter-panel">
+        <div class="filter-label">বর্ণ অনুযায়ী বাছাই করুন (স্বরবর্ণ অ–ঔ ও ব্যঞ্জনবর্ণ ক–য়):</div>
+        <div id="alphabetBar" class="alphabet-bar"></div>
+        <div class="filter-label" style="margin-top:12px">বিষয়ভিত্তিক ক্যাটাগরি:</div>
+        <div id="categoryBar" class="category-bar"></div>
+      </div>
+
+      <!-- Word Cards Grid -->
+      <div id="wordsList" class="words-grid"></div>
+    </div>
+  </section>
+
+  <!-- Recitations Section -->
+  <section id="recitations" class="section-block alt-bg">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker amber">সাহিত্য ও কণ্ঠচর্চা</span>
+          <h2>কবিতা ও প্রমিত আবৃত্তি</h2>
+        </div>
+      </div>
+      <div id="recitationsList" class="recitations-grid"></div>
+    </div>
+  </section>
+
+  <!-- Bookmarks Section -->
+  <section id="bookmarks" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">ব্যক্তিগত সংগ্রহ</span>
+          <h2>সংরক্ষিত শব্দসমূহ</h2>
+        </div>
+      </div>
+      <div id="bookmarksList" class="words-grid"></div>
+    </div>
+  </section>
+
+  <!-- Editorial Website Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:10px">
+          <span class="brand-emblem"><span>প্র</span></span>
+          <div>
+            <div class="brand-name" style="color:#fff">প্রমিত</div>
+            <div class="brand-tagline" style="color:#a7f3d0">বাংলা শুদ্ধ বানান ও প্রমিত উচ্চারণ</div>
+          </div>
+        </div>
+        <p class="footer-about">
+          ভয়েসওভার বিডি (<strong>voiceover.bd</strong>)-এর উদ্যোগে বাংলা ভাষার শুদ্ধ বানান ও প্রমিত উচ্চারণ সবার মাঝে ছড়িয়ে দিতে এই ওয়েব পোর্টাল ও মোবাইল অ্যাপ্লিকেশন তৈরি করা হয়েছে।
+        </p>
+      </div>
+
+      <div>
+        <h4>দ্রুত নেভিগেশন</h4>
+        <ul class="footer-links">
+          <li><a href="#top">হোম</a></li>
+          <li><a href="#dictionary">শব্দকোষ (অ–য়)</a></li>
+          <li><a href="#recitations">কবিতা ও আবৃত্তি</a></li>
+          <li><a href="#bookmarks">সংরক্ষিত শব্দ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>ব্যবস্থাপনা ও অ্যাপ</h4>
+        <ul class="footer-links">
+          <li><a href="/admin/">অ্যাডমিন পোর্টাল</a></li>
+          <li><a href="https://voiceover.bd" target="_blank" rel="noopener">voiceover.bd</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © ২০২৬ প্রমিত • voiceover.bd-এর একটি অ্যাপ্লিকেশন
+    </div>
+  </footer>
 
   <!-- Word / Recitation Detail Modal -->
   <div id="detailModal" class="modal hidden">
     <div class="modal-backdrop" id="detailBackdrop"></div>
-    <div class="modal-sheet">
+    <div class="modal-dialog">
       <button type="button" class="modal-close" id="detailCloseBtn">✕</button>
       <div id="detailBody"></div>
     </div>
