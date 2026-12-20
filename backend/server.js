@@ -22,6 +22,7 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 }
 
 const ADMIN_WEB_DIR = path.join(__dirname, '..', 'admin_web');
+const PUBLIC_WEB_DIR = path.join(__dirname, '..', 'public_web');
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOADS_DIR),
@@ -171,9 +172,15 @@ async function startServer() {
   // Serve uploaded audio files
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-  // Serve Admin-Only Website
+  // Serve Admin Portal at /admin
+  app.get('/admin', (req, res) => res.redirect('/admin/'));
   if (fs.existsSync(ADMIN_WEB_DIR)) {
-    app.use(express.static(ADMIN_WEB_DIR));
+    app.use('/admin', express.static(ADMIN_WEB_DIR));
+  }
+
+  // Serve Public Customer Web App at /
+  if (fs.existsSync(PUBLIC_WEB_DIR)) {
+    app.use(express.static(PUBLIC_WEB_DIR));
   }
 
   // ==================== PUBLIC API (For Customer App) ====================
@@ -980,13 +987,22 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
     }
   });
 
-  // Fallback to Admin Web Portal index.html
-  app.get('*', (req, res) => {
-    const indexPath = path.join(ADMIN_WEB_DIR, 'index.html');
-    if (fs.existsSync(indexPath)) {
-      res.sendFile(indexPath);
+  // Fallback: /admin/* -> Admin Portal, everything else -> Public Customer Web App
+  app.get('/admin/*', (req, res) => {
+    const adminIndex = path.join(ADMIN_WEB_DIR, 'index.html');
+    if (fs.existsSync(adminIndex)) {
+      res.sendFile(adminIndex);
     } else {
       res.status(404).send('Admin Web Portal not found.');
+    }
+  });
+
+  app.get('*', (req, res) => {
+    const pubIndex = path.join(PUBLIC_WEB_DIR, 'index.html');
+    if (fs.existsSync(pubIndex)) {
+      res.sendFile(pubIndex);
+    } else {
+      res.status(404).send('Web Portal not found.');
     }
   });
 
