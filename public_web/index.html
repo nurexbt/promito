@@ -67,6 +67,18 @@
           <div id="dictSuggestions" class="suggestions-box hidden"></div>
         </div>
 
+        <!-- Hero CTAs (Download App + Explore) -->
+        <div class="hero-cta-row">
+          <a href="/download/app" class="btn-download-app" download="Promito.apk">
+            <span class="dl-icon">📲</span>
+            <span>
+              <strong>অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন</strong>
+              <small>অফলাইন সাপোর্টেড • ভার্সন ২.০.০ (APK)</small>
+            </span>
+          </a>
+          <a href="#dictionary" class="btn-explore-outline">শব্দকোষ দেখুন →</a>
+        </div>
+
         <!-- Live Stats Row -->
         <div class="hero-stats">
           <div class="h-stat">
@@ -88,8 +100,56 @@
         </div>
       </div>
 
-      <!-- Hero Right: Spotlight Word Card -->
-      <div class="hero-right" id="spotlightWrap"></div>
+      <!-- Hero Right: Animated Mobile App Showcase -->
+      <div class="hero-right">
+        <div class="phone-showcase">
+          <div class="phone-glow"></div>
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ps-header">
+                <div class="ps-brand">
+                  <span class="ps-dot"></span>
+                  <strong>প্রমিত</strong>
+                </div>
+                <span class="ps-badge">অ্যাপ প্রিভিউ</span>
+              </div>
+
+              <div class="ps-hero-card">
+                <div class="ps-pill">★ প্রমিত উচ্চারণ</div>
+                <div class="ps-word" id="animWord">আহ্বান</div>
+                <div class="ps-pron" id="animPron">উচ্চারণ: আওভান্</div>
+                <div class="ps-wave" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="ps-mini-list">
+                <div class="ps-mini-item">
+                  <span>অধ্যক্ষ</span>
+                  <small>ওদ্‌ধোক্‌খো</small>
+                </div>
+                <div class="ps-mini-item">
+                  <span>ঐতিহ্য</span>
+                  <small>ওইতিজ্‌ঝো</small>
+                </div>
+                <div class="ps-mini-item">
+                  <span>ন্যূনতম</span>
+                  <small>নুনোতমো</small>
+                </div>
+              </div>
+
+              <div class="ps-bottom-flag">
+                <span>📖</span>
+                <span>🎙️</span>
+                <span class="ps-home-red">🏠</span>
+                <span>🔖</span>
+                <span>⚙️</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -204,6 +264,30 @@
       © ২০২৬ প্রমিত • voiceover.bd-এর একটি অ্যাপ্লিকেশন
     </div>
   </footer>
+
+  <!-- Mobile-Only Bangladesh Flag Bottom Navigation Bar (App-like on Mobile) -->
+  <nav class="mobile-flag-nav" aria-label="মোবাইল মেনু">
+    <a href="#dictionary" class="mnav-side" data-mnav="dictionary">
+      <span>📖</span>
+      <small>শব্দকোষ</small>
+    </a>
+    <a href="#recitations" class="mnav-side" data-mnav="recitations">
+      <span>🎙️</span>
+      <small>আবৃত্তি</small>
+    </a>
+    <a href="#top" class="mnav-center-home active" data-mnav="top">
+      <span>🏠</span>
+      <small>হোম</small>
+    </a>
+    <a href="#bookmarks" class="mnav-side" data-mnav="bookmarks">
+      <span>🔖</span>
+      <small>সংরক্ষিত</small>
+    </a>
+    <a href="/download/app" class="mnav-side" download="Promito.apk">
+      <span>📲</span>
+      <small>অ্যাপ</small>
+    </a>
+  </nav>
 
   <!-- Word / Recitation Detail Modal -->
   <div id="detailModal" class="modal hidden">

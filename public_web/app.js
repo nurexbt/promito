@@ -161,27 +161,32 @@ function renderHero() {
   $('statRecs').textContent = `${toBanglaDigits(allRecitations.length)}টি`;
   $('statCats').textContent = `${toBanglaDigits(allCategories.length)}টি`;
 
-  const spotlight = allWords.find((w) => w.is_featured) || allWords[0];
-  if (!spotlight) {
-    $('spotlightWrap').innerHTML = '';
-    return;
+  // Animate cycling words inside the Hero Phone Mockup
+  const animSamples = allWords.slice(0, 12);
+  if (animSamples.length > 0 && $('animWord') && $('animPron')) {
+    let idx = 0;
+    clearInterval(window.__heroPhoneTimer);
+    window.__heroPhoneTimer = setInterval(() => {
+      idx = (idx + 1) % animSamples.length;
+      const item = animSamples[idx];
+      $('animWord').style.opacity = '0';
+      setTimeout(() => {
+        if ($('animWord') && $('animPron')) {
+          $('animWord').textContent = item.correct_spelling;
+          $('animPron').textContent = `উচ্চারণ: ${item.pronunciation_bn}`;
+          $('animWord').style.opacity = '1';
+        }
+      }, 220);
+    }, 2600);
   }
-
-  $('spotlightWrap').innerHTML = `
-    <div class="spotlight-card" onclick="openWordDetail(${spotlight.id})">
-      <div class="spotlight-top">
-        <span class="spotlight-pill">★ আজকের নির্বাচিত শব্দ</span>
-        <span style="font-size:0.85rem;opacity:0.85">${escapeHtml(spotlight.category_name || 'প্রমিত বাংলা')}</span>
-      </div>
-      <div class="spotlight-word">${escapeHtml(spotlight.correct_spelling)}</div>
-      <div class="spotlight-pron">প্রমিত উচ্চারণ: ${escapeHtml(spotlight.pronunciation_bn)}</div>
-      ${spotlight.meaning ? `<div class="spotlight-meaning">${escapeHtml(spotlight.meaning)}</div>` : ''}
-      <button type="button" class="spotlight-btn" onclick="event.stopPropagation(); playWord(${spotlight.id})">
-        🔊 উচ্চারণ শুনুন
-      </button>
-    </div>
-  `;
 }
+
+document.querySelectorAll('.mobile-flag-nav a[data-mnav]').forEach((a) => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.mobile-flag-nav a[data-mnav]').forEach((x) => x.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
 
 function renderAlphabetBar() {
   const bar = $('alphabetBar');

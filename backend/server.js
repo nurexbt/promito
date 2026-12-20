@@ -172,6 +172,15 @@ async function startServer() {
   // Serve uploaded audio files
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+  // Direct Android APK Download
+  app.get('/download/app', (req, res) => {
+    const apkPath = path.join(__dirname, 'uploads', 'Promito.apk');
+    if (fs.existsSync(apkPath)) {
+      return res.download(apkPath, 'Promito.apk');
+    }
+    res.status(404).send('APK file not found on server.');
+  });
+
   // Serve Admin Portal at /admin/
   app.use('/admin', (req, res, next) => {
     if (req.originalUrl === '/admin') return res.redirect('/admin/');
