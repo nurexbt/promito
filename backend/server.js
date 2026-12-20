@@ -172,8 +172,11 @@ async function startServer() {
   // Serve uploaded audio files
   app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-  // Serve Admin Portal at /admin
-  app.get('/admin', (req, res) => res.redirect('/admin/'));
+  // Serve Admin Portal at /admin/
+  app.use('/admin', (req, res, next) => {
+    if (req.originalUrl === '/admin') return res.redirect('/admin/');
+    next();
+  });
   if (fs.existsSync(ADMIN_WEB_DIR)) {
     app.use('/admin', express.static(ADMIN_WEB_DIR));
   }
