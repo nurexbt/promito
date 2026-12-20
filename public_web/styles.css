@@ -455,15 +455,74 @@ body.dark .h-stat strong { color: #34d399; }
   50% { transform: scale(1.08); opacity: 1; }
 }
 
+.phone-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
 .phone-frame {
   position: relative;
-  width: 286px;
+  width: 268px;
   background: #0d1b16;
   border-radius: 38px;
-  padding: 12px;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34);
+  padding: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.36);
   animation: floatPhone 4.5s ease-in-out infinite;
+}
+
+.phone-screen-slider {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 19.5;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #006a4e;
+}
+
+.phone-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.phone-slide.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.phone-dots {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.p-dot {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.p-dot.active {
+  background: var(--bd-green);
+  border-color: var(--bd-green);
+  color: #fff;
 }
 
 @keyframes floatPhone {

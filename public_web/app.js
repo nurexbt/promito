@@ -160,26 +160,31 @@ function renderHero() {
   $('statPron').textContent = `${toBanglaDigits(allWords.length)}+`;
   $('statRecs').textContent = `${toBanglaDigits(allRecitations.length)}টি`;
   $('statCats').textContent = `${toBanglaDigits(allCategories.length)}টি`;
-
-  // Animate cycling words inside the Hero Phone Mockup
-  const animSamples = allWords.slice(0, 12);
-  if (animSamples.length > 0 && $('animWord') && $('animPron')) {
-    let idx = 0;
-    clearInterval(window.__heroPhoneTimer);
-    window.__heroPhoneTimer = setInterval(() => {
-      idx = (idx + 1) % animSamples.length;
-      const item = animSamples[idx];
-      $('animWord').style.opacity = '0';
-      setTimeout(() => {
-        if ($('animWord') && $('animPron')) {
-          $('animWord').textContent = item.correct_spelling;
-          $('animPron').textContent = `উচ্চারণ: ${item.pronunciation_bn}`;
-          $('animWord').style.opacity = '1';
-        }
-      }, 220);
-    }, 2600);
-  }
 }
+
+// Animated Real App Screenshot Carousel
+(function initPhoneSlider() {
+  const slides = document.querySelectorAll('#phoneSlider .phone-slide');
+  const dots = document.querySelectorAll('#phoneDots .p-dot');
+  if (!slides.length) return;
+
+  let currentSlide = 0;
+  function showSlide(idx) {
+    currentSlide = idx;
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      showSlide(Number(dot.dataset.slide || 0));
+    });
+  });
+
+  setInterval(() => {
+    showSlide((currentSlide + 1) % slides.length);
+  }, 3000);
+})();
 
 document.querySelectorAll('.mobile-flag-nav a[data-mnav]').forEach((a) => {
   a.addEventListener('click', () => {

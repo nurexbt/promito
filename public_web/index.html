@@ -100,52 +100,25 @@
         </div>
       </div>
 
-      <!-- Hero Right: Animated Mobile App Showcase -->
+      <!-- Hero Right: Animated Real App Screenshots Carousel -->
       <div class="hero-right">
         <div class="phone-showcase">
           <div class="phone-glow"></div>
-          <div class="phone-frame">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="ps-header">
-                <div class="ps-brand">
-                  <span class="ps-dot"></span>
-                  <strong>প্রমিত</strong>
-                </div>
-                <span class="ps-badge">অ্যাপ প্রিভিউ</span>
+          <div class="phone-stack">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen-slider" id="phoneSlider">
+                <img src="/assets/screenshots/screen-splash.jpg" alt="প্রমিত স্প্ল্যাশ স্ক্রিন" class="phone-slide active" />
+                <img src="/assets/screenshots/screen-home.jpg" alt="প্রমিত হোম স্ক্রিন" class="phone-slide" />
+                <img src="/assets/screenshots/screen-dict.jpg" alt="প্রমিত শব্দকোষ" class="phone-slide" />
+                <img src="/assets/screenshots/screen-recitations.jpg" alt="প্রমিত কবিতা ও আবৃত্তি" class="phone-slide" />
               </div>
-
-              <div class="ps-hero-card">
-                <div class="ps-pill">★ প্রমিত উচ্চারণ</div>
-                <div class="ps-word" id="animWord">আহ্বান</div>
-                <div class="ps-pron" id="animPron">উচ্চারণ: আওভান্</div>
-                <div class="ps-wave" aria-hidden="true">
-                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                </div>
-              </div>
-
-              <div class="ps-mini-list">
-                <div class="ps-mini-item">
-                  <span>অধ্যক্ষ</span>
-                  <small>ওদ্‌ধোক্‌খো</small>
-                </div>
-                <div class="ps-mini-item">
-                  <span>ঐতিহ্য</span>
-                  <small>ওইতিজ্‌ঝো</small>
-                </div>
-                <div class="ps-mini-item">
-                  <span>ন্যূনতম</span>
-                  <small>নুনোতমো</small>
-                </div>
-              </div>
-
-              <div class="ps-bottom-flag">
-                <span>📖</span>
-                <span>🎙️</span>
-                <span class="ps-home-red">🏠</span>
-                <span>🔖</span>
-                <span>⚙️</span>
-              </div>
+            </div>
+            <div class="phone-dots" id="phoneDots">
+              <button type="button" class="p-dot active" data-slide="0" title="স্প্ল্যাশ">স্প্ল্যাশ</button>
+              <button type="button" class="p-dot" data-slide="1" title="হোম">হোম</button>
+              <button type="button" class="p-dot" data-slide="2" title="শব্দকোষ">শব্দকোষ</button>
+              <button type="button" class="p-dot" data-slide="3" title="আবৃত্তি">আবৃত্তি</button>
             </div>
           </div>
         </div>
