@@ -1,0 +1,22 @@
+# Dependencies & Build Artifacts
+backend/node_modules/
+backend/data/*.sqlite
+backend/data/*.tmp
+backend/uploads/audio/*
+!backend/uploads/audio/.gitkeep
+
+customer_app/.dart_tool/
+customer_app/.packages
+customer_app/build/
+customer_app/android/.gradle/
+customer_app/android/local.properties
+customer_app/ios/Pods/
+customer_app/ios/.symlinks/
+*.apk
+*.aab
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
