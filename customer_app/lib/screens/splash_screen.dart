@@ -212,7 +212,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'voiceover.bd  •  ভার্সন ২.০.০',
+                          'voiceover.bd  •  ভার্সন ২.১.০',
                           style: GoogleFonts.hindSiliguri(
                             fontSize: 12.5,
                             color: Colors.white.withValues(alpha: 0.78),

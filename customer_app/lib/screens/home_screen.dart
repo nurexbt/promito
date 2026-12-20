@@ -1272,7 +1272,60 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 12),
+        Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.support_agent_rounded, color: bdRed),
+                    const SizedBox(width: 8),
+                    Text(
+                      'সহায়তা ও পরামর্শের জন্য যোগাযোগ',
+                      style: GoogleFonts.hindSiliguri(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15.5,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.language_rounded, size: 18, color: bdGreen),
+                    const SizedBox(width: 8),
+                    SelectableText(
+                      'admin.voiceover.bd',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: bdGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.phone_rounded, size: 18, color: bdRed),
+                    const SizedBox(width: 8),
+                    SelectableText(
+                      '01644015169',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: bdRed,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
         Center(
           child: Column(
             children: [
@@ -1309,7 +1362,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'ভার্সন ২.০.০',
+                'ভার্সন ২.১.০',
                 style: GoogleFonts.hindSiliguri(
                   fontSize: 11.5,
                   color: Theme.of(context)

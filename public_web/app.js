@@ -15,6 +15,7 @@ let allRecitations = [];
 let selectedLetter = null;
 let selectedCategoryId = null;
 let searchQuery = '';
+let showAllWords = false;
 let bookmarkedIds = new Set(JSON.parse(localStorage.getItem('promito_bookmarks') || '[]'));
 let activeAudio = null;
 
@@ -270,13 +271,42 @@ function buildWordCardHtml(w) {
 
 function renderWordsList() {
   const list = getFilteredWords();
-  $('wordResultCount').textContent = `মোট ${toBanglaDigits(list.length)}টি শব্দ`;
+  const isFiltering = Boolean(searchQuery.trim()) || selectedLetter !== null || selectedCategoryId !== null;
+  const displayList = !isFiltering && !showAllWords ? list.slice(0, 20) : list;
+
+  $('wordResultCount').textContent = !isFiltering && !showAllWords && list.length > 20
+    ? `প্রথম ${toBanglaDigits(20)}টি দেখানো হচ্ছে (মোট ${toBanglaDigits(list.length)}টি)`
+    : `মোট ${toBanglaDigits(list.length)}টি শব্দ`;
+
   const el = $('wordsList');
+  const wrap = $('showMoreWordsWrap');
+  const btn = $('showAllWordsBtn');
+
   if (!list.length) {
     el.innerHTML = '<div class="word-card" style="grid-column:1/-1;text-align:center;color:var(--muted)">কোনো শব্দ পাওয়া যায়নি।</div>';
+    if (wrap) wrap.classList.add('hidden');
     return;
   }
-  el.innerHTML = list.map(buildWordCardHtml).join('');
+
+  el.innerHTML = displayList.map(buildWordCardHtml).join('');
+
+  if (wrap && btn) {
+    if (!isFiltering && list.length > 20) {
+      wrap.classList.remove('hidden');
+      btn.textContent = showAllWords
+        ? 'কম শব্দ দেখুন (প্রথম ২০টি)'
+        : `সব শব্দ দেখুন (${toBanglaDigits(list.length)}টি)`;
+    } else {
+      wrap.classList.add('hidden');
+    }
+  }
+}
+
+if ($('showAllWordsBtn')) {
+  $('showAllWordsBtn').addEventListener('click', () => {
+    showAllWords = !showAllWords;
+    renderWordsList();
+  });
 }
 
 function renderRecitations() {
