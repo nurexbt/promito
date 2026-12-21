@@ -153,64 +153,66 @@ class _WordDetailScreenState extends State<WordDetailScreen>
                         ),
                       ),
                     ),
-                  const SizedBox(height: 22),
+                  if (w.audioUrl.isNotEmpty) ...[
+                    const SizedBox(height: 22),
 
-                  // Audio Play Buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ScaleTransition(
-                        scale: Tween(begin: 1.0, end: 1.06).animate(_pulseController),
-                        child: ElevatedButton.icon(
-                          onPressed: () => _play(slow: false),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFF0F766E),
+                    // Audio Play Buttons
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ScaleTransition(
+                          scale: Tween(begin: 1.0, end: 1.06).animate(_pulseController),
+                          child: ElevatedButton.icon(
+                            onPressed: () => _play(slow: false),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF006A4E),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 22, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              elevation: 0,
+                            ),
+                            icon: Icon(
+                              _isPlaying
+                                  ? Icons.graphic_eq_rounded
+                                  : Icons.volume_up_rounded,
+                            ),
+                            label: Text(
+                              _isPlaying ? 'শোনা হচ্ছে...' : 'উচ্চারণ শুনুন',
+                              style: GoogleFonts.hindSiliguri(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        OutlinedButton.icon(
+                          onPressed: () => _play(slow: true),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.5),
+                            ),
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 22, vertical: 14),
+                                horizontal: 14, vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
-                            elevation: 0,
                           ),
-                          icon: Icon(
-                            _isPlaying
-                                ? Icons.graphic_eq_rounded
-                                : Icons.volume_up_rounded,
-                          ),
+                          icon: const Icon(Icons.slow_motion_video_rounded, size: 20),
                           label: Text(
-                            _isPlaying ? 'শোনা হচ্ছে...' : 'উচ্চারণ শুনুন',
+                            'ধীরে',
                             style: GoogleFonts.hindSiliguri(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      OutlinedButton.icon(
-                        onPressed: () => _play(slow: true),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        icon: const Icon(Icons.slow_motion_video_rounded, size: 20),
-                        label: Text(
-                          'ধীরে',
-                          style: GoogleFonts.hindSiliguri(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

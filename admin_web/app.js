@@ -262,7 +262,7 @@ function renderWordsTable() {
 
       const audioBtn = w.audio_url
         ? `<button class="btn-play-sm" onclick="playWordAudio('${escapeHtml(w.audio_url)}')">▶ শুনুন</button>`
-        : `<button class="btn-play-sm" style="background:#f3efe7;color:#6b645c" onclick="speakFallback('${escapeHtml(w.correct_spelling)}')">🔊 TTS</button>`;
+        : `<span style="color:#9ca3af;font-size:0.82rem">অডিও নেই</span>`;
 
       return `
       <tr>

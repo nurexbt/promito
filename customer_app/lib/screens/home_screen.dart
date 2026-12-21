@@ -978,20 +978,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-            IconButton.filled(
-              onPressed: () => _playQuick(w),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF0F766E),
-                padding: const EdgeInsets.all(14),
+            if (w.audioUrl.isNotEmpty)
+              IconButton.filled(
+                onPressed: () => _playQuick(w),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF006A4E),
+                  padding: const EdgeInsets.all(14),
+                ),
+                icon: Icon(
+                  _playingWordId == w.id
+                      ? Icons.graphic_eq_rounded
+                      : Icons.volume_up_rounded,
+                  size: 28,
+                ),
               ),
-              icon: Icon(
-                _playingWordId == w.id
-                    ? Icons.graphic_eq_rounded
-                    : Icons.volume_up_rounded,
-                size: 28,
-              ),
-            ),
           ],
         ),
       ),
@@ -1089,13 +1090,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   onPressed: () => _toggleBookmark(w.id),
                 ),
-                IconButton.filledTonal(
-                  onPressed: () => _playQuick(w),
-                  icon: Icon(
-                    isPlaying ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
-                    color: const Color(0xFF0F766E),
+                if (w.audioUrl.isNotEmpty)
+                  IconButton.filledTonal(
+                    onPressed: () => _playQuick(w),
+                    icon: Icon(
+                      isPlaying ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
+                      color: const Color(0xFF006A4E),
+                    ),
                   ),
-                ),
               ],
             ),
             if (w.meaning.isNotEmpty) ...[
@@ -1362,7 +1364,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'ভার্সন ২.২.০',
+                'ভার্সন ২.৩.০',
                 style: GoogleFonts.hindSiliguri(
                   fontSize: 11.5,
                   color: Theme.of(context)
@@ -1478,27 +1480,28 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ],
                                 ),
                               ),
-                              IconButton.filledTonal(
-                                onPressed: () async {
-                                  if (isPlaying) {
-                                    await PronunciationAudioService.instance
-                                        .stop();
-                                    if (mounted) {
-                                      setState(() => _playingRecId = null);
+                              if (r.audioUrl.isNotEmpty)
+                                IconButton.filledTonal(
+                                  onPressed: () async {
+                                    if (isPlaying) {
+                                      await PronunciationAudioService.instance
+                                          .stop();
+                                      if (mounted) {
+                                        setState(() => _playingRecId = null);
+                                      }
+                                    } else {
+                                      setState(() => _playingRecId = r.id);
+                                      await PronunciationAudioService.instance
+                                          .playRecitation(r);
                                     }
-                                  } else {
-                                    setState(() => _playingRecId = r.id);
-                                    await PronunciationAudioService.instance
-                                        .playRecitation(r);
-                                  }
-                                },
-                                icon: Icon(
-                                  isPlaying
-                                      ? Icons.stop_rounded
-                                      : Icons.play_arrow_rounded,
-                                  color: const Color(0xFFB45309),
+                                  },
+                                  icon: Icon(
+                                    isPlaying
+                                        ? Icons.stop_rounded
+                                        : Icons.play_arrow_rounded,
+                                    color: const Color(0xFFB45309),
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                           const SizedBox(height: 8),

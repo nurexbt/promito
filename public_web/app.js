@@ -261,7 +261,7 @@ function buildWordCardHtml(w) {
         </div>
         <div class="card-actions" onclick="event.stopPropagation()">
           <button type="button" class="icon-btn-soft" onclick="toggleBookmark(${w.id})" title="সংরক্ষণ">${isSaved ? '🔖' : '📑'}</button>
-          <button type="button" class="icon-btn-soft" onclick="playWord(${w.id})" title="শুনুন">🔊</button>
+          ${w.audio_url ? `<button type="button" class="icon-btn-soft" onclick="playWord(${w.id})" title="শুনুন">🔊</button>` : ''}
         </div>
       </div>
       ${w.meaning ? `<div class="word-meaning">${escapeHtml(w.meaning)}</div>` : ''}
@@ -324,7 +324,7 @@ function renderRecitations() {
             <div class="word-main" style="font-size:1.25rem">${escapeHtml(r.title)}</div>
             ${r.poet ? `<div style="font-size:0.86rem;color:#b45309;font-weight:600">কবি: ${escapeHtml(r.poet)}</div>` : ''}
           </div>
-          <button type="button" class="icon-btn-soft" style="color:#b45309" onclick="event.stopPropagation(); playRecitation(${r.id})" title="শুনুন">▶</button>
+          ${r.audio_url ? `<button type="button" class="icon-btn-soft" style="color:#b45309" onclick="event.stopPropagation(); playRecitation(${r.id})" title="শুনুন">▶</button>` : ''}
         </div>
         <div class="word-meaning" style="white-space:pre-line">${escapeHtml((r.poem_text || '').split('\n').slice(0, 2).join('\n'))}</div>
       </div>
@@ -416,10 +416,11 @@ window.openWordDetail = (id) => {
       ${w.category_name ? `<div class="spotlight-pill" style="background:rgba(255,255,255,0.2)">${escapeHtml(w.category_name)}</div>` : ''}
       <h2>${escapeHtml(w.correct_spelling)}</h2>
       ${w.incorrect_spelling ? `<div style="color:#fecdd3;text-decoration:line-through">প্রচলিত ভুল: ${escapeHtml(w.incorrect_spelling)}</div>` : ''}
+      ${w.audio_url ? `
       <div class="detail-play-row">
         <button type="button" class="btn-white" onclick="playWord(${w.id}, false)">🔊 উচ্চারণ শুনুন</button>
         <button type="button" class="btn-ghost-white" onclick="playWord(${w.id}, true)">🐢 ধীরে শুনুন</button>
-      </div>
+      </div>` : ''}
     </div>
     <div class="detail-box">
       <h5>প্রমিত উচ্চারণ</h5>
@@ -441,11 +442,12 @@ window.openRecitationDetail = (id) => {
       <h2>${escapeHtml(r.title)}</h2>
       ${r.poet ? `<div style="color:#fef3c7">কবি: ${escapeHtml(r.poet)}</div>` : ''}
       ${r.reciter ? `<div style="font-size:0.84rem;opacity:0.85">আবৃত্তি: ${escapeHtml(r.reciter)}</div>` : ''}
+      ${r.audio_url ? `
       <div class="detail-play-row">
         <button type="button" class="btn-white" style="color:#92400e" onclick="playRecitation(${r.id}, false)">▶ আবৃত্তি শুনুন</button>
         <button type="button" class="btn-ghost-white" onclick="playRecitation(${r.id}, true)">🐢 ধীরে</button>
         <button type="button" class="btn-ghost-white" onclick="stopAllAudio()">⏹ থামান</button>
-      </div>
+      </div>` : ''}
     </div>
     <div class="detail-box" style="white-space:pre-line;font-family:'Noto Serif Bengali',serif;font-size:1.12rem;line-height:1.9">
       ${escapeHtml(r.poem_text)}

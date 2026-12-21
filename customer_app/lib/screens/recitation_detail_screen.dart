@@ -103,55 +103,57 @@ class _RecitationDetailScreenState extends State<RecitationDetailScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 20),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: _isPlaying ? _stop : () => _play(slow: false),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF92400E),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                  if (r.audioUrl.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: _isPlaying ? _stop : () => _play(slow: false),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: const Color(0xFF92400E),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          icon: Icon(
+                            _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
+                          ),
+                          label: Text(
+                            _isPlaying ? 'থামান' : 'আবৃত্তি শুনুন',
+                            style: GoogleFonts.hindSiliguri(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15.5,
+                            ),
                           ),
                         ),
-                        icon: Icon(
-                          _isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                        ),
-                        label: Text(
-                          _isPlaying ? 'থামান' : 'আবৃত্তি শুনুন',
-                          style: GoogleFonts.hindSiliguri(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15.5,
+                        OutlinedButton.icon(
+                          onPressed: () => _play(slow: true),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.55),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 13),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          icon: const Icon(Icons.slow_motion_video_rounded, size: 20),
+                          label: Text(
+                            'ধীরে',
+                            style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w600),
                           ),
                         ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => _play(slow: true),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.55),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 13),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        icon: const Icon(Icons.slow_motion_video_rounded, size: 20),
-                        label: Text(
-                          'ধীরে',
-                          style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
