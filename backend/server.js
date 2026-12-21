@@ -879,13 +879,55 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
     });
   });
 
-  app.post('/api/admin/voice-studio/settings', requireAdmin, (req, res) => {
+  async function cloneSampleWithElevenLabs(apiKey, filename, mimetype) {
+    const filePath = path.join(UPLOADS_DIR, filename);
+    if (!fs.existsSync(filePath)) return { voiceId: '', error: 'নমুনা ফাইল পাওয়া যায়নি' };
+    const fileBuffer = fs.readFileSync(filePath);
+    const form = new FormData();
+    form.append('name', 'Promito Admin Voice');
+    form.append('description', 'Bangla pronunciation voice cloned from 1-minute sample');
+    form.append('files', new Blob([fileBuffer], { type: mimetype || 'audio/webm' }), filename);
+
+    const elRes = await fetch('https://api.elevenlabs.io/v1/voices/add', {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey },
+      body: form,
+    });
+    const elJson = await elRes.json().catch(() => ({}));
+    if (elRes.ok && elJson.voice_id) {
+      setSetting('elevenlabs_voice_id', elJson.voice_id);
+      setSetting('elevenlabs_voice_name', 'Promito Admin Voice');
+      return { voiceId: elJson.voice_id, error: '' };
+    }
+    return {
+      voiceId: '',
+      error: elJson?.detail?.message || elJson?.detail || 'ElevenLabs API ত্রুটি',
+    };
+  }
+
+  app.post('/api/admin/voice-studio/settings', requireAdmin, async (req, res) => {
     const { apiKey = '' } = req.body || {};
-    if (!apiKey.trim()) {
+    const cleanKey = apiKey.trim();
+    if (!cleanKey) {
       return res.status(400).json({ error: 'ElevenLabs API Key দিন।' });
     }
-    setSetting('elevenlabs_api_key', apiKey.trim());
-    res.json({ ok: true, message: 'ElevenLabs API Key সংরক্ষণ করা হয়েছে।' });
+    setSetting('elevenlabs_api_key', cleanKey);
+
+    let msg = 'ElevenLabs API Key সংরক্ষণ করা হয়েছে।';
+    const existingSample = getSetting('admin_voice_sample_url');
+    if (existingSample) {
+      try {
+        const result = await cloneSampleWithElevenLabs(cleanKey, path.basename(existingSample), 'audio/webm');
+        if (result.voiceId) {
+          msg = 'API Key সেভ হয়েছে এবং আপনার পূর্বের রেকর্ডকৃত কণ্ঠস্বর সফলভাবে ক্লোন হয়েছে!';
+        } else {
+          msg = `API Key সেভ হয়েছে, তবে ক্লোনিংয়ে সমস্যা: ${result.error}`;
+        }
+      } catch (e) {
+        msg = `API Key সেভ হয়েছে, তবে ক্লোনিংয়ে সমস্যা: ${e.message}`;
+      }
+    }
+    res.json({ ok: true, message: msg });
   });
 
   app.post('/api/admin/voice-studio/sample', requireAdmin, upload.single('audio'), async (req, res) => {
