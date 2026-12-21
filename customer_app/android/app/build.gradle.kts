@@ -31,7 +31,7 @@ android {
     defaultConfig {
         applicationId = "com.shuddhoccaron.shuddhoccaron_app"
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
