@@ -1041,6 +1041,13 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
     }
   });
 
+  // Privacy Policy route
+  app.get('/privacy', (req, res) => {
+    const privacyPath = path.join(PUBLIC_WEB_DIR, 'privacy.html');
+    if (fs.existsSync(privacyPath)) return res.sendFile(privacyPath);
+    res.status(404).send('Not found');
+  });
+
   // Fallback: /admin/* -> Admin Portal, everything else -> Public Customer Web App
   app.get('/admin/*', (req, res) => {
     const adminIndex = path.join(ADMIN_WEB_DIR, 'index.html');
