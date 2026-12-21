@@ -291,7 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: widget.isDarkMode
+                  colors: isDark
                       ? [const Color(0xFF1E293B), const Color(0xFF0F172A)]
                       : [const Color(0xFFFEF3C7), const Color(0xFFFDE68A)],
                   begin: Alignment.topLeft,
@@ -299,14 +299,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: widget.isDarkMode
+                  color: isDark
                       ? const Color(0xFF38BDF8).withValues(alpha: 0.45)
                       : const Color(0xFFF59E0B).withValues(alpha: 0.5),
                   width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: (widget.isDarkMode
+                    color: (isDark
                             ? const Color(0xFF0F172A)
                             : const Color(0xFFF59E0B))
                         .withValues(alpha: 0.2),
@@ -319,21 +319,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    widget.isDarkMode
+                    isDark
                         ? Icons.nights_stay_rounded
                         : Icons.wb_sunny_rounded,
                     size: 18,
-                    color: widget.isDarkMode
+                    color: isDark
                         ? const Color(0xFF7DD3FC)
                         : const Color(0xFFD97706),
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    widget.isDarkMode ? 'রাত' : 'দিন',
+                    isDark ? 'রাত' : 'দিন',
                     style: GoogleFonts.hindSiliguri(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: widget.isDarkMode
+                      color: isDark
                           ? Colors.white
                           : const Color(0xFF92400E),
                     ),
@@ -1185,18 +1185,18 @@ class _HomeScreenState extends State<HomeScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           child: SwitchListTile(
             secondary: Icon(
-              widget.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-              color: widget.isDarkMode ? bdRed : bdGreen,
+              isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+              color: isDark ? bdRed : bdGreen,
             ),
             title: Text(
               'ডার্ক মোড',
               style: GoogleFonts.hindSiliguri(fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
-              widget.isDarkMode ? 'রাতের আরামদায়ক ডার্ক থিম চালু আছে' : 'দিনের উজ্জ্বল লাইট থিম চালু আছে',
+              isDark ? 'রাতের আরামদায়ক ডার্ক থিম চালু আছে' : 'দিনের উজ্জ্বল লাইট থিম চালু আছে',
               style: GoogleFonts.hindSiliguri(fontSize: 12.5),
             ),
-            value: widget.isDarkMode,
+            value: isDark,
             activeColor: bdGreen,
             onChanged: (_) => widget.onToggleTheme(),
           ),
