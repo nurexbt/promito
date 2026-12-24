@@ -593,6 +593,24 @@ async function startServer() {
     res.json(updated);
   });
 
+  app.post('/api/admin/words/bulk-delete', requireAdmin, (req, res) => {
+    const { ids = [] } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: 'মুছে ফেলার জন্য কোনো শব্দ নির্বাচন করা হয়নি।' });
+    }
+    let deleted = 0;
+    for (const rawId of ids) {
+      const id = Number(rawId);
+      if (Number.isNaN(id)) continue;
+      const existing = queryOne('SELECT id, audio_url FROM words WHERE id = ?', [id]);
+      if (!existing) continue;
+      removeAudioFileIfLocal(existing.audio_url);
+      runSql('DELETE FROM words WHERE id = ?', [id]);
+      deleted++;
+    }
+    res.json({ ok: true, deleted });
+  });
+
   app.delete('/api/admin/words/:id', requireAdmin, (req, res) => {
     const id = Number(req.params.id);
     if (Number.isNaN(id)) {

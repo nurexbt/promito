@@ -159,12 +159,16 @@
           <select id="filterCategory" class="select-input">
             <option value="">সব ক্যাটাগরি</option>
           </select>
+          <button type="button" id="bulkDeleteWordsBtn" class="btn btn-danger-ghost hidden" style="border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;">
+            নির্বাচিত মুছুন (০)
+          </button>
         </div>
 
         <div class="table-card">
           <table class="words-table">
             <thead>
               <tr>
+                <th style="width:40px;"><input type="checkbox" id="selectAllWords" title="সবগুলো নির্বাচন করুন" /></th>
                 <th>শব্দ ও শুদ্ধ বানান</th>
                 <th>প্রচলিত ভুল</th>
                 <th>প্রমিত উচ্চারণ</th>
@@ -175,7 +179,7 @@
               </tr>
             </thead>
             <tbody id="wordsTableBody">
-              <tr><td colspan="7" class="empty-cell">লোড হচ্ছে...</td></tr>
+              <tr><td colspan="8" class="empty-cell">লোড হচ্ছে...</td></tr>
             </tbody>
           </table>
         </div>

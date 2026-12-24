@@ -236,10 +236,10 @@ function compareBangla(a, b) {
   return a.length - b.length;
 }
 
-function renderWordsTable() {
-  const tbody = $('wordsTableBody');
-  const selectedLetter = $('filterLetter') ? $('filterLetter').value : '';
+let selectedWordIds = new Set();
 
+function getFilteredWordsList() {
+  const selectedLetter = $('filterLetter') ? $('filterLetter').value : '';
   let list = [...words];
   if (selectedLetter) {
     const startsWith = list.filter((w) => (w.correct_spelling || '').startsWith(selectedLetter));
@@ -248,9 +248,54 @@ function renderWordsTable() {
       : list.filter((w) => (w.correct_spelling || '').includes(selectedLetter));
   }
   list.sort((a, b) => compareBangla(a.correct_spelling || '', b.correct_spelling || ''));
+  return list;
+}
+
+function updateBulkDeleteWordsUi(visibleList) {
+  const bulkBtn = $('bulkDeleteWordsBtn');
+  const selectAllCb = $('selectAllWords');
+  const existingIds = new Set(words.map((w) => w.id));
+  for (const id of Array.from(selectedWordIds)) {
+    if (!existingIds.has(id)) selectedWordIds.delete(id);
+  }
+
+  if (bulkBtn) {
+    if (selectedWordIds.size > 0) {
+      bulkBtn.classList.remove('hidden');
+      bulkBtn.textContent = `নির্বাচিত মুছুন (${toBanglaDigits(selectedWordIds.size)})`;
+    } else {
+      bulkBtn.classList.add('hidden');
+    }
+  }
+
+  if (selectAllCb) {
+    if (!visibleList.length) {
+      selectAllCb.checked = false;
+      selectAllCb.indeterminate = false;
+    } else {
+      const checkedCount = visibleList.filter((w) => selectedWordIds.has(w.id)).length;
+      selectAllCb.checked = checkedCount === visibleList.length;
+      selectAllCb.indeterminate = checkedCount > 0 && checkedCount < visibleList.length;
+    }
+  }
+}
+
+window.toggleWordSelection = (id, checked) => {
+  if (checked) {
+    selectedWordIds.add(id);
+  } else {
+    selectedWordIds.delete(id);
+  }
+  updateBulkDeleteWordsUi(getFilteredWordsList());
+};
+
+function renderWordsTable() {
+  const tbody = $('wordsTableBody');
+  const list = getFilteredWordsList();
+  updateBulkDeleteWordsUi(list);
 
   if (!list.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">কোনো শব্দ পাওয়া যায়নি।</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">কোনো শব্দ পাওয়া যায়নি।</td></tr>';
     return;
   }
 
@@ -264,8 +309,11 @@ function renderWordsTable() {
         ? `<button class="btn-play-sm" onclick="playWordAudio('${escapeHtml(w.audio_url)}')">▶ শুনুন</button>`
         : `<span style="color:#9ca3af;font-size:0.82rem">অডিও নেই</span>`;
 
+      const isChecked = selectedWordIds.has(w.id);
+
       return `
       <tr>
+        <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleWordSelection(${w.id}, this.checked)" /></td>
         <td>
           <div class="word-title">
             ${escapeHtml(w.correct_spelling)}
@@ -472,12 +520,54 @@ window.deleteWord = async (id, label) => {
   if (!confirm(`আপনি কি নিশ্চিতভাবে "${label}" শব্দটি মুছে ফেলতে চান?`)) return;
   try {
     await apiFetch(`/api/admin/words/${id}`, { method: 'DELETE' });
+    selectedWordIds.delete(id);
     showToast('শব্দটি মুছে ফেলা হয়েছে।');
     await loadAllData();
   } catch (err) {
     showToast(err.message, true);
   }
 };
+
+if ($('selectAllWords')) {
+  $('selectAllWords').addEventListener('change', (e) => {
+    const checked = e.target.checked;
+    const list = getFilteredWordsList();
+    list.forEach((w) => {
+      if (checked) {
+        selectedWordIds.add(w.id);
+      } else {
+        selectedWordIds.delete(w.id);
+      }
+    });
+    renderWordsTable();
+  });
+}
+
+if ($('bulkDeleteWordsBtn')) {
+  $('bulkDeleteWordsBtn').addEventListener('click', async () => {
+    const ids = Array.from(selectedWordIds);
+    if (!ids.length) return;
+    if (!confirm(`আপনি কি নিশ্চিতভাবে নির্বাচিত ${toBanglaDigits(ids.length)}টি শব্দ একসাথে মুছে ফেলতে চান?`)) {
+      return;
+    }
+    const btn = $('bulkDeleteWordsBtn');
+    btn.disabled = true;
+    try {
+      const res = await apiFetch('/api/admin/words/bulk-delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+      selectedWordIds.clear();
+      showToast(`${toBanglaDigits(res.deleted)}টি শব্দ মুছে ফেলা হয়েছে।`);
+      await loadAllData();
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
 
 $('wordForm').addEventListener('submit', async (e) => {
   e.preventDefault();
