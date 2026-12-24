@@ -11,7 +11,95 @@ const {
   queryOne,
   runSql,
   getLastInsertId,
+  normalizeBanglaText,
 } = require('./db');
+
+function findDuplicateWord(wordText, excludeId = null) {
+  const key = normalizeBanglaText(wordText);
+  if (!key) return null;
+  if (excludeId !== null && !Number.isNaN(Number(excludeId))) {
+    return queryOne(
+      'SELECT id, correct_spelling FROM words WHERE (correct_spelling = ? OR word = ?) AND id != ?',
+      [key, key, Number(excludeId)]
+    );
+  }
+  return queryOne(
+    'SELECT id, correct_spelling FROM words WHERE correct_spelling = ? OR word = ?',
+    [key, key]
+  );
+}
+
+function getExistingWordSet() {
+  const rows = queryAll('SELECT word, correct_spelling FROM words');
+  const set = new Set();
+  for (const r of rows) {
+    const c = normalizeBanglaText(r.correct_spelling || r.word);
+    if (c) set.add(c);
+  }
+  return set;
+}
+
+function cleanAndDeduplicateScanItems(rawItems) {
+  const items = Array.isArray(rawItems) ? rawItems : [];
+  const existingSet = getExistingWordSet();
+  const byWord = new Map();
+  const seenPronunciations = new Set();
+  let duplicatesRemoved = 0;
+
+  for (const raw of items) {
+    const correct = normalizeBanglaText(raw?.correct_spelling || raw?.word || '');
+    const incorrect = normalizeBanglaText(raw?.incorrect_spelling || '');
+    const pronBn = normalizeBanglaText(raw?.pronunciation_bn || '');
+    const pronIpa = normalizeBanglaText(raw?.pronunciation_ipa || '');
+    const meaning = normalizeBanglaText(raw?.meaning || '');
+    const example = normalizeBanglaText(raw?.example_sentence || '');
+    const ruleNote = normalizeBanglaText(raw?.rule_note || '');
+
+    if (!correct) continue;
+
+    // If Gemini mistakenly extracted a pronunciation-column string as a standalone word
+    // (where correct === pronBn or it matches a pronunciation already captured for another word)
+    if (seenPronunciations.has(correct) && (correct === pronBn || !pronBn || correct.includes('্\u200C'))) {
+      duplicatesRemoved++;
+      continue;
+    }
+
+    if (pronBn && pronBn !== correct) {
+      seenPronunciations.add(pronBn);
+    }
+
+    if (byWord.has(correct)) {
+      duplicatesRemoved++;
+      const prev = byWord.get(correct);
+      if (!prev.incorrect_spelling && incorrect && incorrect !== correct) {
+        prev.incorrect_spelling = incorrect;
+      }
+      if ((!prev.pronunciation_bn || prev.pronunciation_bn === correct) && pronBn) {
+        prev.pronunciation_bn = pronBn;
+      }
+      if (!prev.pronunciation_ipa && pronIpa) prev.pronunciation_ipa = pronIpa;
+      if (!prev.meaning && meaning) prev.meaning = meaning;
+      continue;
+    }
+
+    byWord.set(correct, {
+      correct_spelling: correct,
+      incorrect_spelling: incorrect === correct ? '' : incorrect,
+      pronunciation_bn: pronBn,
+      pronunciation_ipa: pronIpa,
+      meaning,
+      example_sentence: example,
+      rule_note: ruleNote,
+      box_2d: Array.isArray(raw?.box_2d) ? raw.box_2d : null,
+      already_exists: existingSet.has(correct),
+    });
+  }
+
+  return {
+    items: Array.from(byWord.values()),
+    duplicatesRemoved,
+  };
+}
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'bangla-uccaron-admin-secret-2026';
@@ -358,14 +446,21 @@ async function startServer() {
         is_featured = '0',
       } = req.body || {};
 
-      const cleanWord = word.trim() || correct_spelling.trim();
-      const cleanCorrect = correct_spelling.trim() || cleanWord;
-      const cleanPronBn = pronunciation_bn.trim();
+      const cleanWord = normalizeBanglaText(word || correct_spelling);
+      const cleanCorrect = normalizeBanglaText(correct_spelling || cleanWord);
+      const cleanPronBn = normalizeBanglaText(pronunciation_bn);
 
       if (!cleanWord || !cleanPronBn) {
         if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
         return res.status(400).json({
           error: 'মূল শব্দ এবং প্রমিত উচ্চারণ (বাংলায়) অবশ্যই দিতে হবে।',
+        });
+      }
+
+      if (findDuplicateWord(cleanCorrect)) {
+        if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
+        return res.status(409).json({
+          error: `"${cleanCorrect}" শব্দটি ইতিমধ্যে ডাটাবেজে রয়েছে (ডুপ্লিকেট এন্ট্রি অনুমোদিত নয়)।`,
         });
       }
 
@@ -433,6 +528,22 @@ async function startServer() {
       is_featured = existing.is_featured,
       remove_audio = '0',
     } = req.body || {};
+
+    const cleanWord = normalizeBanglaText(word || correct_spelling);
+    const cleanCorrect = normalizeBanglaText(correct_spelling || cleanWord);
+    const cleanPronBn = normalizeBanglaText(pronunciation_bn);
+    if (!cleanWord || !cleanPronBn) {
+      if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
+      return res.status(400).json({
+        error: 'মূল শব্দ এবং প্রমিত উচ্চারণ (বাংলায়) অবশ্যই দিতে হবে।',
+      });
+    }
+    if (findDuplicateWord(cleanCorrect, id)) {
+      if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
+      return res.status(409).json({
+        error: `"${cleanCorrect}" শব্দটি ইতিমধ্যে ডাটাবেজে রয়েছে (ডুপ্লিকেট এন্ট্রি অনুমোদিত নয়)।`,
+      });
+    }
 
     let audioUrl = existing.audio_url;
     if (req.file) {
@@ -570,7 +681,14 @@ async function startServer() {
 
       const prompt = `আপনি একজন বাংলা ভাষাতত্ত্ববিদ ও প্রমিত বাংলা বানান-উচ্চারণ এবং OCR বিশেষজ্ঞ।
 প্রদত্ত পৃষ্ঠাটি (বাম কলাম ও ডান কলাম—উপর থেকে নিচ পর্যন্ত) খুঁটিয়ে পড়ে দৃশ্যমান **প্রতিটি স্পষ্ট বাংলা শব্দ/ভুক্তি** বের করুন। একটি স্পষ্ট শব্দও বাদ দেবেন না।
-- পৃষ্ঠায় যদি কোনো শব্দ ও তার অর্থ/উচ্চারণ ছাপা থাকে (যেমন: "অগ্নিবৃষ্টি (আগুন বর্ষণ) ওগ্‌নিব্‌রিশ্‌টি"), তবে সেটি হুবহু সেই বানান, অর্থ ও প্রমিত উচ্চারণ অনুযায়ী নিন।
+- **গুরুত্বপূর্ণ নিয়ম (টেবিল/সারণি ফরম্যাট):** পৃষ্ঠাটি যদি টেবিল আকারে থাকে—যেমন:
+  - ১ম কলাম: **শুদ্ধ বানান** (যেমন: "উত্তরকালীন", "উত্তরণ", "উত্তরপুরুষ")
+  - ২য় কলাম: **ভুল বানান** (যেমন: "উত্তরকালিন", "উত্তরন", "উত্তরপুরুস")
+  - ৩য় কলাম: **প্রমিত উচ্চারণ** (যেমন: "উত্‌তর্‌কালিন্‌", "উত্‌তরোন্‌", "উত্‌তর্‌পুরুশ্‌")
+  তবে **প্রতিটি সারি (row) মিলে মাত্র একটি (১টি) item** তৈরি করবেন। কখনোই ২য় কলাম (ভুল বানান) বা ৩য় কলাম (প্রমিত উচ্চারণ)-এর শব্দকে আলাদা "correct_spelling" হিসেবে নেবেন না!
+- প্রমিত উচ্চারণ কলামের শব্দে হসন্ত ("্‌") থাকে—এগুলো কেবল "pronunciation_bn"-এ বসবে, কখনোই "correct_spelling"-এ নয়।
+- একই পৃষ্ঠায় কোনো শব্দকে দুইবার বা ডুপ্লিকেট করে "items"-এ দেবেন না। প্রতিটি অনন্য শুদ্ধ শব্দ একবারই থাকবে।
+- যদি পৃষ্ঠায় কোনো শব্দ ও তার অর্থ/উচ্চারণ পাশাপাশি ছাপা থাকে (যেমন: "অগ্নিবৃষ্টি (আগুন বর্ষণ) ওগ্‌নিব্‌রিশ্‌টি"), তবে সেটিও একটিই item হিসেবে শুদ্ধ বানান, অর্থ ও প্রমিত উচ্চারণ অনুযায়ী নিন।
 - যদি কোনো অংশ ঝাপসা বা অস্পষ্ট হয়, তবুও বাকি সব স্পষ্ট শব্দগুলো অবশ্যই "items"-এ দেবেন, এবং কেবল অস্পষ্ট অংশটি "missed"-এ দেবেন।
 - প্রতিটি শব্দের জন্য "box_2d": [ymin, xmin, ymax, xmax] (0-1000 স্কেলে) দিন।
 - দ্রুত ও সম্পূর্ণ আউটপুটের জন্য "example_sentence" ও "rule_note" খালি ("") রাখতে পারেন।
@@ -656,9 +774,10 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
       const textOut = geminiJson?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsed = safeParseScanJson(textOut);
 
-      const items = Array.isArray(parsed.items) ? parsed.items : [];
+      const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
       const missed = Array.isArray(parsed.missed) ? parsed.missed : [];
-      res.json({ items, missed });
+      const { items, duplicatesRemoved } = cleanAndDeduplicateScanItems(rawItems);
+      res.json({ items, missed, duplicates_removed: duplicatesRemoved });
     } catch (err) {
       res.status(500).json({ error: err.message || 'AI স্ক্যান করতে সমস্যা হয়েছে।' });
     }
@@ -671,13 +790,27 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
     }
     const catId = category_id && !Number.isNaN(Number(category_id)) ? Number(category_id) : null;
     const now = new Date().toISOString();
+    const existingSet = getExistingWordSet();
     let inserted = 0;
+    let rejectedDuplicates = 0;
+    let rejectedInvalid = 0;
+    const rejectedWords = [];
 
     for (const item of items) {
-      const correct = (item.correct_spelling || item.word || '').trim();
-      const pronBn = (item.pronunciation_bn || '').trim();
-      if (!correct || !pronBn) continue;
+      const correct = normalizeBanglaText(item.correct_spelling || item.word || '');
+      const pronBn = normalizeBanglaText(item.pronunciation_bn || '');
+      if (!correct || !pronBn) {
+        rejectedInvalid++;
+        continue;
+      }
 
+      if (existingSet.has(correct)) {
+        rejectedDuplicates++;
+        rejectedWords.push(correct);
+        continue;
+      }
+
+      const incorrect = normalizeBanglaText(item.incorrect_spelling || '');
       runSql(
         `INSERT INTO words (
           word, correct_spelling, incorrect_spelling, pronunciation_bn,
@@ -687,21 +820,29 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
         [
           correct,
           correct,
-          (item.incorrect_spelling || '').trim(),
+          incorrect === correct ? '' : incorrect,
           pronBn,
-          (item.pronunciation_ipa || '').trim(),
-          (item.meaning || '').trim(),
-          (item.example_sentence || '').trim(),
-          (item.rule_note || '').trim(),
+          normalizeBanglaText(item.pronunciation_ipa || ''),
+          normalizeBanglaText(item.meaning || ''),
+          normalizeBanglaText(item.example_sentence || ''),
+          normalizeBanglaText(item.rule_note || ''),
           catId,
           now,
           now,
         ]
       );
+      existingSet.add(correct);
       inserted++;
     }
 
-    res.status(201).json({ ok: true, inserted });
+    res.status(201).json({
+      ok: true,
+      inserted,
+      rejected: rejectedDuplicates,
+      skipped: rejectedDuplicates,
+      rejected_invalid: rejectedInvalid,
+      rejected_words: rejectedWords.slice(0, 50),
+    });
   });
 
   // ==================== RECITATIONS (আবৃত্তি - PUBLIC & ADMIN) ====================
@@ -803,6 +944,22 @@ ${hint ? `অতিরিক্ত নির্দেশনা: ${hint}` : ''}
       is_featured = existing.is_featured,
       remove_audio = '0',
     } = req.body || {};
+
+    const cleanWord = normalizeBanglaText(word || correct_spelling);
+    const cleanCorrect = normalizeBanglaText(correct_spelling || cleanWord);
+    const cleanPronBn = normalizeBanglaText(pronunciation_bn);
+    if (!cleanWord || !cleanPronBn) {
+      if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
+      return res.status(400).json({
+        error: 'মূল শব্দ এবং প্রমিত উচ্চারণ (বাংলায়) অবশ্যই দিতে হবে।',
+      });
+    }
+    if (findDuplicateWord(cleanCorrect, id)) {
+      if (req.file) removeAudioFileIfLocal(`/uploads/audio/${req.file.filename}`);
+      return res.status(409).json({
+        error: `"${cleanCorrect}" শব্দটি ইতিমধ্যে ডাটাবেজে রয়েছে (ডুপ্লিকেট এন্ট্রি অনুমোদিত নয়)।`,
+      });
+    }
 
     let audioUrl = existing.audio_url;
     if (req.file) {

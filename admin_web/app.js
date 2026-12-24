@@ -584,6 +584,66 @@ $('passwordForm').addEventListener('submit', async (e) => {
 // ==================== AI SCANNER (IMAGE / PDF) ====================
 let aiScannedItems = [];
 
+function normalizeBanglaKey(str) {
+  return (str || '').toString().normalize('NFC').trim().replace(/\s+/g, ' ');
+}
+
+function appendUniqueAiItems(rawItems, pageIdx = 0, overrideBox = null) {
+  const existingKeys = new Set(
+    aiScannedItems.map((i) => normalizeBanglaKey(i.correct_spelling)).filter(Boolean)
+  );
+  const seenPronunciations = new Set(
+    aiScannedItems
+      .map((i) => normalizeBanglaKey(i.pronunciation_bn))
+      .filter((p) => p && !existingKeys.has(p))
+  );
+  const dbKeys = new Set(
+    (typeof allWords !== 'undefined' && Array.isArray(allWords) ? allWords : [])
+      .map((w) => normalizeBanglaKey(w.correct_spelling || w.word))
+      .filter(Boolean)
+  );
+
+  let addedCount = 0;
+  let skippedDupCount = 0;
+
+  for (const item of rawItems || []) {
+    const correct = normalizeBanglaKey(item.correct_spelling || item.word || '');
+    const pronBn = normalizeBanglaKey(item.pronunciation_bn || '');
+    if (!correct) continue;
+
+    // Skip if already in aiScannedItems or if this "word" is actually another word's pronunciation
+    if (existingKeys.has(correct) || (seenPronunciations.has(correct) && (correct === pronBn || !pronBn))) {
+      skippedDupCount++;
+      continue;
+    }
+
+    const alreadyExists = Boolean(item.already_exists) || dbKeys.has(correct);
+    existingKeys.add(correct);
+    if (pronBn && pronBn !== correct) {
+      seenPronunciations.add(pronBn);
+    }
+
+    aiScannedItems.push({
+      selected: !alreadyExists,
+      already_exists: alreadyExists,
+      correct_spelling: correct,
+      incorrect_spelling: normalizeBanglaKey(item.incorrect_spelling || '') === correct
+        ? ''
+        : normalizeBanglaKey(item.incorrect_spelling || ''),
+      pronunciation_bn: pronBn,
+      pronunciation_ipa: normalizeBanglaKey(item.pronunciation_ipa || ''),
+      meaning: normalizeBanglaKey(item.meaning || ''),
+      example_sentence: normalizeBanglaKey(item.example_sentence || ''),
+      rule_note: normalizeBanglaKey(item.rule_note || ''),
+      box_2d: overrideBox || item.box_2d || null,
+      pageIdx,
+    });
+    addedCount++;
+  }
+
+  return { addedCount, skippedDupCount };
+}
+
 async function loadAiSettings() {
   try {
     const res = await apiFetch('/api/admin/ai-settings');
@@ -816,24 +876,17 @@ window.rescanMissedBox = async (idx) => {
     formData.append('file', blob, 'missed-rescan.png');
     formData.append('hint', 'এই জুম করা অংশের বাংলা শব্দটি যত্নসহকারে পড়ে বের করো');
     const res = await apiFetch('/api/admin/ai-scan', { method: 'POST', body: formData });
-    const newItems = (res.items || []).map((item) => ({
-      selected: true,
-      correct_spelling: item.correct_spelling || '',
-      incorrect_spelling: item.incorrect_spelling || '',
-      pronunciation_bn: item.pronunciation_bn || '',
-      pronunciation_ipa: item.pronunciation_ipa || '',
-      meaning: item.meaning || '',
-      example_sentence: item.example_sentence || '',
-      rule_note: item.rule_note || '',
-      box_2d: m.box_2d,
-    }));
-    if (newItems.length > 0) {
-      aiScannedItems = [...aiScannedItems, ...newItems];
+    const { addedCount, skippedDupCount } = appendUniqueAiItems(res.items || [], aiCurrentPageIdx, m.box_2d);
+    if (addedCount > 0 || skippedDupCount > 0) {
       aiMissedItems.splice(idx, 1);
       renderAiMissedPanel();
       renderAiResults();
       renderAiOverlays();
-      showToast(`মিসিং অংশ থেকে ${toBanglaDigits(newItems.length)}টি শব্দ উদ্ধার হয়েছে!`);
+      showToast(
+        addedCount > 0
+          ? `মিসিং অংশ থেকে ${toBanglaDigits(addedCount)}টি শব্দ উদ্ধার হয়েছে!`
+          : 'শব্দটি ইতিমধ্যে তালিকায় রয়েছে (ডুপ্লিকেট বাদ দেওয়া হয়েছে)।'
+      );
     } else {
       showToast('অংশটি এখনো অস্পষ্ট—"+ শব্দ হিসেবে যোগ" দিয়ে হাতে লিখুন।', true);
     }
@@ -993,24 +1046,18 @@ $('aiScanRegionBtn').addEventListener('click', async () => {
       body: formData,
     });
 
-    const newItems = (res.items || []).map((item) => ({
-      selected: true,
-      correct_spelling: item.correct_spelling || '',
-      incorrect_spelling: item.incorrect_spelling || '',
-      pronunciation_bn: item.pronunciation_bn || '',
-      pronunciation_ipa: item.pronunciation_ipa || '',
-      meaning: item.meaning || '',
-      example_sentence: item.example_sentence || '',
-      rule_note: item.rule_note || '',
-    }));
+    const { addedCount, skippedDupCount } = appendUniqueAiItems(res.items || [], aiCurrentPageIdx);
 
-    if (newItems.length === 0) {
+    if (addedCount === 0 && skippedDupCount === 0) {
       showToast('মার্ক করা অংশে কোনো শব্দ পাওয়া যায়নি।', true);
-    } else {
-      aiScannedItems = [...aiScannedItems, ...newItems];
-      renderAiResults();
+    } else if (addedCount === 0) {
       clearAiCropSelection();
-      showToast(`আরও ${toBanglaDigits(newItems.length)}টি শব্দ যুক্ত হয়েছে!`);
+      showToast('মার্ক করা শব্দগুলো ইতিমধ্যে তালিকায় রয়েছে (ডুপ্লিকেট বাদ দেওয়া হয়েছে)।');
+    } else {
+      renderAiResults();
+      renderAiOverlays();
+      clearAiCropSelection();
+      showToast(`আরও ${toBanglaDigits(addedCount)}টি নতুন শব্দ যুক্ত হয়েছে!`);
     }
   } catch (err) {
     showToast(err.message, true);
@@ -1053,24 +1100,12 @@ $('aiScanForm').addEventListener('submit', async (e) => {
           body: formData,
         });
 
-        const pageItems = (res.items || []).map((item) => ({
-          selected: true,
-          correct_spelling: item.correct_spelling || '',
-          incorrect_spelling: item.incorrect_spelling || '',
-          pronunciation_bn: item.pronunciation_bn || '',
-          pronunciation_ipa: item.pronunciation_ipa || '',
-          meaning: item.meaning || '',
-          example_sentence: item.example_sentence || '',
-          rule_note: item.rule_note || '',
-          box_2d: item.box_2d || null,
-          pageIdx: i,
-        }));
+        appendUniqueAiItems(res.items || [], i);
         const pageMissed = (Array.isArray(res.missed) ? res.missed : []).map((m) => ({
           ...m,
           pageIdx: i,
         }));
 
-        aiScannedItems = [...aiScannedItems, ...pageItems];
         aiMissedItems = [...aiMissedItems, ...pageMissed];
         renderAiOverlays();
         renderAiMissedPanel();
@@ -1087,18 +1122,7 @@ $('aiScanForm').addEventListener('submit', async (e) => {
         body: formData,
       });
 
-      aiScannedItems = (res.items || []).map((item) => ({
-        selected: true,
-        correct_spelling: item.correct_spelling || '',
-        incorrect_spelling: item.incorrect_spelling || '',
-        pronunciation_bn: item.pronunciation_bn || '',
-        pronunciation_ipa: item.pronunciation_ipa || '',
-        meaning: item.meaning || '',
-        example_sentence: item.example_sentence || '',
-        rule_note: item.rule_note || '',
-        box_2d: item.box_2d || null,
-        pageIdx: 0,
-      }));
+      appendUniqueAiItems(res.items || [], 0);
       aiMissedItems = Array.isArray(res.missed) ? res.missed : [];
 
       renderAiOverlays();
@@ -1134,7 +1158,10 @@ function renderAiResults() {
       (item, idx) => `
       <tr id="aiRow-${idx}" class="${aiHighlightedIdx === idx ? 'ai-row-highlight' : ''}" onclick="aiHighlightedIdx=${idx}; renderAiOverlays();">
         <td><input type="checkbox" ${item.selected ? 'checked' : ''} onchange="aiScannedItems[${idx}].selected = this.checked" /></td>
-        <td><span class="cat-pill" style="background:#dcfce7;color:#15803d">${toBanglaDigits(idx + 1)}</span></td>
+        <td>
+          <span class="cat-pill" style="background:#dcfce7;color:#15803d">${toBanglaDigits(idx + 1)}</span>
+          ${item.already_exists ? '<span class="cat-pill" style="background:#fef3c7;color:#b45309;font-size:11px;display:inline-block;margin-top:4px">ডাটাবেজে আছে</span>' : ''}
+        </td>
         <td><input type="text" value="${escapeHtml(item.correct_spelling)}" oninput="aiScannedItems[${idx}].correct_spelling = this.value" placeholder="শুদ্ধ বানান" style="width:130px" /></td>
         <td><input type="text" value="${escapeHtml(item.incorrect_spelling)}" oninput="aiScannedItems[${idx}].incorrect_spelling = this.value" placeholder="ভুল বানান" style="width:120px" /></td>
         <td><input type="text" value="${escapeHtml(item.pronunciation_bn)}" oninput="aiScannedItems[${idx}].pronunciation_bn = this.value" placeholder="প্রমিত উচ্চারণ" style="width:140px" /></td>
@@ -1186,7 +1213,12 @@ $('aiSaveBulkBtn').addEventListener('click', async () => {
         category_id: $('aiTargetCategory').value || null,
       }),
     });
-    showToast(`${toBanglaDigits(res.inserted)}টি শব্দ ডাটাবেসে যুক্ত হয়েছে!`);
+    const rejectedCount = Number(res.rejected || res.skipped || 0);
+    const msg =
+      rejectedCount > 0
+        ? `${toBanglaDigits(res.inserted)}টি নতুন শব্দ যুক্ত হয়েছে (${toBanglaDigits(rejectedCount)}টি ডুপ্লিকেট বাতিল করা হয়েছে)।`
+        : `${toBanglaDigits(res.inserted)}টি শব্দ ডাটাবেসে যুক্ত হয়েছে!`;
+    showToast(msg);
     aiScannedItems = [];
     $('aiResultsCard').classList.add('hidden');
     $('aiScanForm').reset();

@@ -48,6 +48,50 @@ function runSql(sql, params = []) {
   saveDb();
 }
 
+function normalizeBanglaText(value) {
+  return (value || '').toString().normalize('NFC').trim().replace(/\s+/g, ' ');
+}
+
+function deduplicateWordsTable() {
+  const rows = queryAll(
+    `SELECT id, word, correct_spelling, audio_url, is_featured
+     FROM words
+     ORDER BY
+       CASE WHEN TRIM(COALESCE(audio_url, '')) != '' THEN 0 ELSE 1 END,
+       is_featured DESC,
+       id ASC`
+  );
+  const seen = new Set();
+  const duplicateIds = [];
+
+  for (const row of rows) {
+    const key = normalizeBanglaText(row.correct_spelling || row.word);
+    if (!key) continue;
+    if (seen.has(key)) {
+      duplicateIds.push(row.id);
+    } else {
+      seen.add(key);
+      if (row.correct_spelling !== key || row.word !== key) {
+        db.run('UPDATE words SET word = ?, correct_spelling = ? WHERE id = ?', [
+          key,
+          key,
+          row.id,
+        ]);
+      }
+    }
+  }
+
+  for (const dupId of duplicateIds) {
+    db.run('DELETE FROM words WHERE id = ?', [dupId]);
+  }
+
+  if (duplicateIds.length > 0) {
+    console.log(`Removed ${duplicateIds.length} duplicate word(s) before enforcing unique index.`);
+  }
+
+  db.run('CREATE UNIQUE INDEX IF NOT EXISTS idx_words_unique_correct_spelling ON words(correct_spelling)');
+}
+
 function getLastInsertId() {
   const row = queryOne('SELECT last_insert_rowid() AS id');
   return row ? row.id : null;
@@ -376,6 +420,7 @@ async function initDatabase() {
     }
   }
 
+  deduplicateWordsTable();
   saveDb();
   return {
     queryAll,
@@ -391,4 +436,5 @@ module.exports = {
   queryOne,
   runSql,
   getLastInsertId,
+  normalizeBanglaText,
 };
